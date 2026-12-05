@@ -226,7 +226,7 @@ function descargarCredito() {
                 <div>
                     <p class="mb-3 text-sm font-semibold tracking-[0.16em] text-katoki-green">CONSULTA DE ASOCIADO</p>
                     <h1 class="max-w-2xl text-4xl font-semibold tracking-tight text-katoki-blue sm:text-5xl">Tus créditos y ahorros cancelados.</h1>
-                    <p class="mt-5 max-w-xl text-lg leading-8 text-katoki-gray">Busca con código de asociado o DPI para consultar las cuentas canceladasdisponibles.</p>
+                    <p class="mt-5 max-w-xl text-lg leading-8 text-katoki-gray">Busca con código de asociado o DPI para realizar consultas historicas.</p>
                 </div>
 
                 <form class="rounded-3xl bg-white p-6 shadow-[0_20px_60px_-25px_rgba(7,29,73,0.28)] ring-1 ring-katoki-green/20 sm:p-8" @submit.prevent="buscarAsociado">
