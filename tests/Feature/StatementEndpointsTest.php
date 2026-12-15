@@ -36,9 +36,11 @@ class StatementEndpointsTest extends TestCase
             'fecha_hasta' => null,
             'movimientos' => collect([
                 [
+                    'codigo_movimiento' => '275215',
                     'fecha_movimiento' => '2026-12-01',
                     'tipo' => 'N/C TRANS',
                     'comprobante' => 'CV 805',
+                    'tipo_correlacional' => 2,
                     'observaciones' => 'Depósito de prueba',
                     'monto' => 100.0,
                     'saldo' => 100.0,
@@ -59,6 +61,7 @@ class StatementEndpointsTest extends TestCase
         $this->getJson('/api/vimacoop/100125704/estado-cuenta')
             ->assertOk()
             ->assertJsonPath('cuenta', '100125704')
+            ->assertJsonPath('movimientos.0.tipo_correlacional', 2)
             ->assertJsonPath('resumen.saldo_actual', 100);
 
         $pdfResponse = $this->get('/vimacoop/100125704/estado-cuenta.pdf');
@@ -177,5 +180,41 @@ class StatementEndpointsTest extends TestCase
         $this->getJson('/api/ahorros/0100038099/estado-cuenta?desde=2026-01-01&hasta=2026-01-31')
             ->assertOk()
             ->assertJsonPath('cuenta', '0100038099');
+    }
+
+    public function test_oracle_receipt_reprint_renders_pdf(): void
+    {
+        $this->mock(OracleSavingsQuery::class)
+            ->shouldReceive('receipt')
+            ->once()
+            ->with('272679')
+            ->andReturn([
+                'codigo_movimiento' => '272679',
+                'agencia_codigo' => '2',
+                'agencia_nombre' => 'TECPAN',
+                'agencia_direccion' => '3a. Calle 1-50, zona 2, Tecpán Guatemala, Chimaltenango.',
+                'comprobante' => 'AG 107988',
+                'codigo_transaccion' => '1 - RETIRO CON LIBRETA',
+                'fecha_hora' => '13/12/2026 10:51:55 a. m.',
+                'nombre' => 'SHINIC MICULAX MELANY LUCELY',
+                'direccion' => '04 CL. 4-37 COLONIA LA CABAÑA',
+                'codigo_cuenta' => '200024004',
+                'destino' => '.',
+                'efectivo' => 300.0,
+                'cheque' => 0.0,
+                'total' => 300.0,
+                'total_letras' => 'TRESCIENTOS 00/100',
+                'receptor_pagador' => 'MARIBELA MORALES GONZALEZ',
+                'reimpreso_por' => 'PORTAL DE CONSULTA',
+                'resolucion' => 'IGC-C-SALF-RESF-1641-2026',
+                'fecha_resolucion' => '09/10/2026',
+                'numero_inicial' => 100001,
+                'numero_final' => 200000,
+            ]);
+
+        $response = $this->get('/vimacoop/comprobantes/272679/pdf');
+
+        $response->assertOk();
+        $this->assertStringContainsString('application/pdf', (string) $response->headers->get('content-type'));
     }
 }

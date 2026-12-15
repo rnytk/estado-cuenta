@@ -108,10 +108,11 @@ function movementBadgeClass(label, isOracle) {
                             <th scope="col" class="px-4 py-2.5 text-[11px] font-bold uppercase tracking-wider">Observaciones</th>
                             <th scope="col" class="px-4 py-2.5 text-right text-[11px] font-bold uppercase tracking-wider">Monto</th>
                             <th scope="col" class="px-4 py-2.5 text-right text-[11px] font-bold uppercase tracking-wider">Saldo</th>
+                            <th scope="col" class="px-4 py-2.5 text-center text-[11px] font-bold uppercase tracking-wider">Reimprimir</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-[#C5C6D0]">
-                        <tr v-for="(movimiento, index) in statement.movimientos" :key="`${movimiento.fecha_movimiento}-${movimiento.comprobante}-${index}`" class="transition-colors odd:bg-white even:bg-[#F5F3F7] hover:bg-[#EEF0FF]">
+                        <tr v-for="(movimiento, index) in statement.movimientos" :key="`${movimiento.codigo_movimiento || index}-${movimiento.fecha_movimiento}-${movimiento.comprobante}`" class="transition-colors odd:bg-white even:bg-[#F5F3F7] hover:bg-[#EEF0FF]">
                             <td class="px-4 py-2.5 font-mono text-xs text-[#1B1B1F] tabular-nums">{{ formatDate(movimiento.fecha_movimiento) }}</td>
                             <td class="px-4 py-2.5">
                                 <span class="inline-flex items-center rounded px-2 py-0.5 text-[11px] font-bold" :class="movementBadgeClass(movimiento.tipo, true)">
@@ -122,12 +123,25 @@ function movementBadgeClass(label, isOracle) {
                             <td class="min-w-[14rem] max-w-[26rem] whitespace-normal break-words px-4 py-2.5 text-xs text-[#1B1B1F]">{{ movimiento.observaciones || '—' }}</td>
                             <td class="px-4 py-2.5 text-right font-mono text-xs text-[#1B1B1F] tabular-nums">{{ formatMoney(movimiento.monto) }}</td>
                             <td class="px-4 py-2.5 text-right font-mono text-xs font-semibold text-[#071d49] tabular-nums">{{ formatMoney(movimiento.saldo) }}</td>
+                            <td class="px-4 py-2.5 text-center">
+                                <a
+                                    v-if="movimiento.codigo_movimiento && movimiento.comprobante && Number(movimiento.tipo_correlacional) !== 2"
+                                    :href="`/vimacoop/comprobantes/${encodeURIComponent(movimiento.codigo_movimiento)}/pdf`"
+                                    target="_blank"
+                                    rel="noopener"
+                                    class="inline-flex items-center gap-1 rounded-lg border border-[#4c8c2b] bg-white px-2.5 py-1 text-[11px] font-bold text-[#1D5200] transition hover:bg-[#EBF5E6] focus:outline-none focus:ring-2 focus:ring-katoki-lime/40"
+                                >
+                                    Reimprimir
+                                </a>
+                                <span v-else class="text-xs text-[#757780]">—</span>
+                            </td>
                         </tr>
                     </tbody>
                     <tfoot class="border-t-2 border-[#071d49] bg-[#EEF0FF]">
                         <tr>
                             <td colspan="5" class="px-4 py-3 text-sm font-bold uppercase tracking-wider text-[#071d49]">Saldo al Corte</td>
                             <td class="px-4 py-3 text-right text-base font-bold text-[#071d49] tabular-nums">{{ formatMoney(statement.resumen.saldo_actual) }}</td>
+                            <td></td>
                         </tr>
                     </tfoot>
                 </table>

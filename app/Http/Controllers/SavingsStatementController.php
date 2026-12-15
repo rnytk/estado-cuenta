@@ -54,4 +54,18 @@ class SavingsStatementController extends Controller
 
         return $this->pdfService->download('pdf.estado-cuenta-vimacoop', $payload, "estado-cuenta-vimacoop-{$codigo}.pdf");
     }
+
+    public function reprintReceipt(string $codigoMovimiento): Response
+    {
+        $codigoMovimiento = $this->validateCode($codigoMovimiento);
+        $receipt = $this->oracleSavings->receipt($codigoMovimiento);
+
+        return $this->pdfService->stream(
+            'pdf.comprobante-vimacoop',
+            $receipt,
+            "comprobante-{$codigoMovimiento}.pdf",
+            'a5',
+            'landscape',
+        );
+    }
 }

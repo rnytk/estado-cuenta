@@ -44,6 +44,10 @@ Route::get('/vimacoop/{codigo}/estado-cuenta.pdf', [SavingsStatementController::
     ->where('codigo', '\d+')
     ->name('vimacoop.estado-cuenta.download');
 
+Route::get('/vimacoop/comprobantes/{codigoMovimiento}/pdf', [SavingsStatementController::class, 'reprintReceipt'])
+    ->where('codigoMovimiento', '\d+')
+    ->name('vimacoop.comprobantes.pdf');
+
 Route::get('/api/vimacoop/creditos/{codigo}/estado-cuenta', [CreditStatementController::class, 'showOracle'])
     ->where('codigo', '\d+')
     ->name('vimacoop.creditos.estado-cuenta.show');
