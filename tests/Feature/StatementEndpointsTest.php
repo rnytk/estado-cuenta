@@ -327,6 +327,7 @@ class StatementEndpointsTest extends TestCase
             'action' => 'credits.statement_download',
             'target_type' => 'credit',
             'target_id' => '10003694',
+            'description' => 'Descarga PDF de estado de cuenta de crédito 10003694 (Vimacoop)',
         ]);
 
         $this->mock(OracleSavingsQuery::class)
@@ -370,6 +371,7 @@ class StatementEndpointsTest extends TestCase
             'action' => 'savings.statement_download',
             'target_type' => 'savings',
             'target_id' => '100125704',
+            'description' => 'Descarga PDF de estado de cuenta de ahorro 100125704 (Vimacoop)',
         ]);
     }
 }

@@ -59,7 +59,7 @@ class CreditStatementController extends Controller
         $payload = $this->oracleCredits->statement($codigo);
 
         if ($payload['pagos']->isEmpty()) {
-            abort(404, 'No se encontraron pagos para este crédito en Oracle.');
+            abort(404, 'No se encontraron pagos para este crédito en Vimacoop.');
         }
 
         $this->logCreditAction($request, 'credits.statement_download', $codigo, 'oracle', $payload);
@@ -73,7 +73,7 @@ class CreditStatementController extends Controller
     private function logCreditAction(Request $request, string $action, string $codigo, string $origin, array $payload): void
     {
         $label = $action === 'credits.statement_download' ? 'Descarga PDF de estado de cuenta de crédito' : 'Consulta de estado de cuenta de crédito';
-        $originLabel = $origin === 'oracle' ? 'Oracle' : 'SQL Server';
+        $originLabel = $origin === 'oracle' ? 'Vimacoop' : 'Histórico';
 
         $this->audit->log(
             $request->user(),

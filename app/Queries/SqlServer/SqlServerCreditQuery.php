@@ -106,7 +106,7 @@ class SqlServerCreditQuery
         } catch (QueryException $exception) {
             report($exception);
 
-            abort(503, 'No fue posible consultar SQL Server. Verifique la configuración de conexión.');
+            abort(503, 'No fue posible consultar el sistema histórico. Verifique la configuración de conexión.');
         }
     }
 
@@ -122,7 +122,7 @@ class SqlServerCreditQuery
         } catch (QueryException $exception) {
             report($exception);
 
-            abort(503, 'No fue posible consultar SQL Server. Verifique la configuración de conexión.');
+            abort(503, 'No fue posible consultar el sistema histórico. Verifique la configuración de conexión.');
         }
 
         if (! $disbursement?->FECHA_DESEMBOLSO) {

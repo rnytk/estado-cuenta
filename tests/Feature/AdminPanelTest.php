@@ -215,4 +215,20 @@ class AdminPanelTest extends TestCase
             ->getJson('/api/admin/roles')
             ->assertForbidden();
     }
+
+    public function test_seeder_preauthorizes_configured_initial_admin_email(): void
+    {
+        config([
+            'access.initial_admin_email' => 'rony.admin@katoki.coop',
+            'access.initial_admin_name' => 'Rony Admin Inicial',
+        ]);
+
+        $this->seed(RolesAndPermissionsSeeder::class);
+
+        $admin = User::query()->where('email', 'rony.admin@katoki.coop')->firstOrFail();
+
+        $this->assertTrue($admin->is_active);
+        $this->assertTrue($admin->hasRole('administrador'));
+        $this->assertSame('Rony Admin Inicial', $admin->name);
+    }
 }

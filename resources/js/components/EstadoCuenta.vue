@@ -70,7 +70,7 @@ const {
             <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-5">
                 <a href="/" class="flex items-center gap-3" aria-label="Inicio de créditos">
                     <img :src="'/images/logo-katoki-simbolo.png'" alt="Cooperativa Kato-Ki, R.L." class="h-11 w-auto" />
-                    <span><b class="block tracking-tight">CRÉDITOS Y AHORROS</b><small class="text-white/70">Portal de consulta historica</small></span>
+                    <span><b class="block tracking-tight">CRÉDITOS Y AHORROS</b><small class="text-white/70">Portal de consulta</small></span>
                 </a>
 
                 <div class="flex flex-wrap items-center gap-3">

@@ -117,7 +117,7 @@ class SavingsStatementController extends Controller
         array $payload,
     ): void {
         $label = $action === 'savings.statement_download' ? 'Descarga PDF de estado de cuenta de ahorro' : 'Consulta de estado de cuenta de ahorro';
-        $originLabel = $origin === 'oracle' ? 'Oracle' : 'SQL Server';
+        $originLabel = $origin === 'oracle' ? 'Vimacoop' : 'Histórico';
 
         $this->audit->log(
             $request->user(),

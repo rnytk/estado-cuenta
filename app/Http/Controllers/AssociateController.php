@@ -148,7 +148,7 @@ class AssociateController extends Controller
             'credits.list_view',
             'associate',
             $codigo,
-            "Consulta listado de créditos SQL Server para asociado {$codigo}",
+            "Consulta listado de créditos Histórico para asociado {$codigo}",
             ['origen' => 'sqlsrv'],
             $request,
         );

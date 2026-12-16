@@ -225,6 +225,29 @@ class MicrosoftAuthTest extends TestCase
         ]);
     }
 
+    public function test_microsoft_redirect_uses_https_proxy_headers_when_served_through_tunnel(): void
+    {
+        config([
+            'services.microsoft.client_id' => 'ms-client-id',
+            'services.microsoft.client_secret' => 'ms-client-secret',
+            'services.microsoft.tenant' => 'tenant-katoki-123',
+            'services.microsoft.redirect' => '/auth/microsoft/callback',
+        ]);
+
+        $response = $this->withHeaders([
+            'X-Forwarded-Proto' => 'https',
+            'X-Forwarded-Host' => 'demo.trycloudflare.com',
+        ])->get(route('auth.microsoft.redirect'));
+
+        $response->assertRedirect();
+        $location = (string) $response->headers->get('Location');
+
+        $this->assertStringContainsString(
+            urlencode('https://demo.trycloudflare.com/auth/microsoft/callback'),
+            $location,
+        );
+    }
+
     private function fakeMicrosoftUser(string $id, string $name, string $email, string $tenantId): MicrosoftUser
     {
         return (new MicrosoftUser)

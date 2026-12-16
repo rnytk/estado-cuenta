@@ -39,6 +39,30 @@ class RolesAndPermissionsSeeder extends Seeder
             }
         }
 
+        $initialAdminEmail = strtolower(trim((string) config('access.initial_admin_email', '')));
+
+        if ($initialAdminEmail !== '') {
+            $initialAdminName = trim((string) config('access.initial_admin_name', 'Administrador Principal')) ?: 'Administrador Principal';
+
+            $admin = User::query()->firstOrCreate(
+                ['email' => $initialAdminEmail],
+                [
+                    'name' => $initialAdminName,
+                    'is_active' => true,
+                ],
+            );
+
+            if (! $admin->is_active) {
+                $admin->update(['is_active' => true]);
+            }
+
+            if (! $admin->hasRole('administrador')) {
+                $admin->assignRole('administrador');
+            }
+
+            return;
+        }
+
         $hasActiveAdmin = User::query()
             ->where('is_active', true)
             ->role('administrador')

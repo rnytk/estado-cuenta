@@ -52,7 +52,7 @@ class OracleCreditQuery
 
             return [
                 'creditos' => collect(),
-                'error' => 'No fue posible consultar los créditos en Oracle.',
+                'error' => 'No fue posible consultar los créditos de Vimacoop.',
             ];
         }
     }
@@ -110,11 +110,11 @@ class OracleCreditQuery
         } catch (QueryException $exception) {
             report($exception);
 
-            abort(503, 'No fue posible consultar el crédito en Oracle.');
+            abort(503, 'No fue posible consultar el crédito en Vimacoop.');
         }
 
         if (! $credit) {
-            abort(404, 'No se encontró un crédito en Oracle con el código indicado.');
+            abort(404, 'No se encontró un crédito en Vimacoop con el código indicado.');
         }
 
         return [
@@ -155,7 +155,7 @@ class OracleCreditQuery
         } catch (QueryException $exception) {
             report($exception);
 
-            abort(503, 'No fue posible consultar los pagos del crédito en Oracle.');
+            abort(503, 'No fue posible consultar los pagos del crédito en Vimacoop.');
         }
 
         return collect($rows)

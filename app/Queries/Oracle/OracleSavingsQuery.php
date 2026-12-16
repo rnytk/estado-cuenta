@@ -66,7 +66,7 @@ class OracleSavingsQuery
 
             return [
                 'cuentas' => collect(),
-                'error' => 'No fue posible consultar las cuentas Vimacoop en Oracle.',
+                'error' => 'No fue posible consultar las cuentas de Vimacoop.',
             ];
         }
     }
@@ -139,7 +139,7 @@ class OracleSavingsQuery
         } catch (QueryException $exception) {
             report($exception);
 
-            abort(503, 'No fue posible consultar los datos de la cuenta en Oracle.');
+            abort(503, 'No fue posible consultar los datos de la cuenta en Vimacoop.');
         }
 
         if (! $account) {
@@ -197,7 +197,7 @@ class OracleSavingsQuery
         } catch (QueryException $exception) {
             report($exception);
 
-            abort(503, 'No fue posible consultar los movimientos en Oracle.');
+            abort(503, 'No fue posible consultar los movimientos en Vimacoop.');
         }
 
         return collect($movements)
@@ -293,7 +293,7 @@ class OracleSavingsQuery
         } catch (QueryException $exception) {
             report($exception);
 
-            abort(503, 'No fue posible consultar el comprobante en Oracle.');
+            abort(503, 'No fue posible consultar el comprobante en Vimacoop.');
         }
 
         if (! $row) {

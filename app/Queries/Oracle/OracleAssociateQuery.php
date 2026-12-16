@@ -41,7 +41,7 @@ class OracleAssociateQuery
         } catch (QueryException $exception) {
             report($exception);
 
-            abort(503, 'No fue posible consultar Oracle. Verifique la configuración de conexión.');
+            abort(503, 'No fue posible consultar el sistema de asociados. Verifique la configuración de conexión.');
         }
 
         if (! $associate) {
@@ -144,7 +144,7 @@ class OracleAssociateQuery
         } catch (QueryException $exception) {
             report($exception);
 
-            abort(503, 'No fue posible consultar Oracle. Verifique la configuración de conexión.');
+            abort(503, 'No fue posible consultar el sistema de asociados. Verifique la configuración de conexión.');
         }
 
         $hasMore = count($rows) > $safeLimit;
