@@ -35,4 +35,15 @@ return [
         ],
     ],
 
+    'microsoft' => [
+        'client_id' => env('MICROSOFT_CLIENT_ID'),
+        'client_secret' => env('MICROSOFT_CLIENT_SECRET'),
+        'redirect' => env('MICROSOFT_REDIRECT_URI') ?: '/auth/microsoft/callback',
+        'tenant' => env('MICROSOFT_TENANT_ID', 'common'),
+        'allowed_domains' => array_values(array_filter(array_map(
+            static fn (string $domain): string => strtolower(trim($domain)),
+            explode(',', (string) env('MICROSOFT_ALLOWED_DOMAINS', '')),
+        ))),
+    ],
+
 ];

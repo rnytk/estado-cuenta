@@ -2,18 +2,29 @@
 
 namespace Tests\Feature;
 
-// use Illuminate\Foundation\Testing\RefreshDatabase;
+use App\Models\User;
+use Database\Seeders\RolesAndPermissionsSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class ExampleTest extends TestCase
 {
-    /**
-     * A basic test example.
-     */
-    public function test_the_application_returns_a_successful_response(): void
-    {
-        $response = $this->get('/');
+    use RefreshDatabase;
 
-        $response->assertStatus(200);
+    public function test_authenticated_user_can_view_the_application_with_roles_and_permissions(): void
+    {
+        $this->seed(RolesAndPermissionsSeeder::class);
+        $user = User::factory()->create([
+            'name' => 'Rony Admin',
+            'email' => 'rony@katoki.coop',
+        ]);
+        $user->assignRole('administrador');
+
+        $response = $this->actingAs($user)->get('/');
+
+        $response->assertStatus(200)
+            ->assertSee('associates.search', false)
+            ->assertSee('users.manage', false)
+            ->assertSee('administrador', false);
     }
 }

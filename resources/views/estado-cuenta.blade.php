@@ -8,6 +8,19 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body>
-    <main id="app"></main>
+    @php
+        $authUser = auth()->user();
+        $userPayload = $authUser ? [
+            'id' => $authUser->id,
+            'name' => $authUser->name,
+            'email' => $authUser->email,
+            'roles' => $authUser->getRoleNames()->values()->all(),
+            'permissions' => $authUser->effectivePermissions(),
+        ] : null;
+    @endphp
+    <main
+        id="app"
+        data-user="{{ json_encode($userPayload) }}"
+    ></main>
 </body>
 </html>
