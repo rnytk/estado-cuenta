@@ -9,7 +9,10 @@
         "php": "^8.3",
         "barryvdh/laravel-dompdf": "^3.1",
         "laravel/framework": "^13.17",
+        "laravel/socialite": "^5.33",
         "laravel/tinker": "^3.0",
+        "socialiteproviders/microsoft": "^4.14",
+        "spatie/laravel-permission": "^8.6",
         "yajra/laravel-oci8": "^13.15"
     },
     "require-dev": {

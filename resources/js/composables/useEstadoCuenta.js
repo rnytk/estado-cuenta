@@ -1,13 +1,20 @@
 import { computed, nextTick, ref } from 'vue';
 
-export function useEstadoCuenta() {
+export function useEstadoCuenta(usuario = null) {
+    const permissions = new Set(usuario?.permissions || []);
+    const canViewCredits = permissions.has('credits.view');
+    const canViewSavings = permissions.has('savings.view');
+    const defaultApartado = canViewCredits ? 'creditos' : (canViewSavings ? 'ahorros' : 'creditos');
+
     const criterio = ref('');
     const asociado = ref(null);
+    const coincidencias = ref([]);
+    const hayMasCoincidencias = ref(false);
     const creditos = ref([]);
     const ahorros = ref([]);
     const errorCreditoOracle = ref('');
     const errorVimacoop = ref('');
-    const apartadoActivo = ref('creditos');
+    const apartadoActivo = ref(defaultApartado);
     const cargandoBusqueda = ref(false);
     const errorBusqueda = ref('');
     const estadoCredito = ref(null);
@@ -45,34 +52,63 @@ export function useEstadoCuenta() {
         fechaHasta.value = '';
     }
 
+    async function fetchJson(url, defaultErrorMessage) {
+        const response = await fetch(url, {
+            headers: { Accept: 'application/json' },
+        });
+
+        if (response.status === 401) {
+            window.location.assign('/login');
+            return null;
+        }
+
+        const data = await response.json().catch(() => ({}));
+
+        if (response.status === 403) {
+            throw new Error(data.message || 'No tienes permiso para realizar esta acción.');
+        }
+
+        if (!response.ok) {
+            throw new Error(data.message || defaultErrorMessage);
+        }
+
+        return data;
+    }
+
     async function buscarAsociado() {
         errorBusqueda.value = '';
-        limpiarReportes();
+        coincidencias.value = [];
+        hayMasCoincidencias.value = false;
 
         if (!criterioLimpio.value) {
-            errorBusqueda.value = 'Ingresa un código de asociado o DPI para continuar.';
+            errorBusqueda.value = 'Ingresa un código de asociado, DPI o nombre para continuar.';
             return;
         }
 
         cargandoBusqueda.value = true;
         try {
             const params = new URLSearchParams({ criterio: criterioLimpio.value });
-            const response = await fetch(`/api/asociados/buscar?${params.toString()}`, {
-                headers: { Accept: 'application/json' },
-            });
-            const data = await response.json().catch(() => ({}));
+            const data = await fetchJson(`/api/asociados/buscar?${params.toString()}`, 'No fue posible encontrar al asociado.');
 
-            if (!response.ok) {
-                throw new Error(data.message || 'No fue posible encontrar al asociado.');
+            if (!data) {
+                return;
             }
 
+            if (!data.asociado && Array.isArray(data.coincidencias)) {
+                coincidencias.value = data.coincidencias;
+                hayMasCoincidencias.value = Boolean(data.hay_mas_coincidencias);
+                return;
+            }
+
+            limpiarReportes();
             asociado.value = data.asociado;
             creditos.value = data.creditos || [];
             errorCreditoOracle.value = data.credito_error || '';
             ahorros.value = data.ahorros || [];
             errorVimacoop.value = data.vimacoop_error || '';
-            apartadoActivo.value = 'creditos';
+            apartadoActivo.value = defaultApartado;
         } catch (exception) {
+            limpiarReportes();
             asociado.value = null;
             creditos.value = [];
             errorCreditoOracle.value = '';
@@ -82,6 +118,20 @@ export function useEstadoCuenta() {
         } finally {
             cargandoBusqueda.value = false;
         }
+    }
+
+    function seleccionarAsociado(coincidencia) {
+        if (!coincidencia?.codigo_asociado) {
+            return;
+        }
+
+        criterio.value = coincidencia.codigo_asociado;
+        return buscarAsociado();
+    }
+
+    function limpiarCoincidencias() {
+        coincidencias.value = [];
+        hayMasCoincidencias.value = false;
     }
 
     async function seleccionarCredito(credito) {
@@ -95,13 +145,10 @@ export function useEstadoCuenta() {
             const endpoint = origenCreditoSeleccionado.value === 'oracle'
                 ? `/api/vimacoop/creditos/${encodeURIComponent(credito.codigo_credito)}/estado-cuenta`
                 : `/api/creditos/${encodeURIComponent(credito.codigo_credito)}/estado-cuenta`;
-            const response = await fetch(endpoint, {
-                headers: { Accept: 'application/json' },
-            });
-            const data = await response.json().catch(() => ({}));
+            const data = await fetchJson(endpoint, 'No fue posible generar el estado de cuenta del crédito.');
 
-            if (!response.ok) {
-                throw new Error(data.message || 'No fue posible generar el estado de cuenta del crédito.');
+            if (!data) {
+                return;
             }
 
             estadoCredito.value = {
@@ -161,13 +208,10 @@ export function useEstadoCuenta() {
             const basePath = origenAhorroSeleccionado.value === 'oracle'
                 ? `/api/vimacoop/${encodeURIComponent(cuentaAhorroSeleccionada.value)}/estado-cuenta`
                 : `/api/ahorros/${encodeURIComponent(cuentaAhorroSeleccionada.value)}/estado-cuenta`;
-            const response = await fetch(`${basePath}${queryString ? `?${queryString}` : ''}`, {
-                headers: { Accept: 'application/json' },
-            });
-            const data = await response.json().catch(() => ({}));
+            const data = await fetchJson(`${basePath}${queryString ? `?${queryString}` : ''}`, 'No fue posible generar el estado de cuenta del ahorro.');
 
-            if (!response.ok) {
-                throw new Error(data.message || 'No fue posible generar el estado de cuenta del ahorro.');
+            if (!data) {
+                return;
             }
 
             estadoAhorro.value = {
@@ -215,6 +259,8 @@ export function useEstadoCuenta() {
     return {
         criterio,
         asociado,
+        coincidencias,
+        hayMasCoincidencias,
         creditos,
         ahorros,
         errorCreditoOracle,
@@ -232,6 +278,8 @@ export function useEstadoCuenta() {
         fechaDesde,
         fechaHasta,
         buscarAsociado,
+        seleccionarAsociado,
+        limpiarCoincidencias,
         seleccionarCredito,
         seleccionarAhorro,
         generarEstadoAhorro,

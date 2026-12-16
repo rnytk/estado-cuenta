@@ -10,6 +10,8 @@ defineProps({
     errorCredito: { type: String, default: '' },
     errorCreditoOracle: { type: String, default: '' },
     errorVimacoop: { type: String, default: '' },
+    canViewCredits: { type: Boolean, default: true },
+    canViewSavings: { type: Boolean, default: true },
 });
 
 const emit = defineEmits(['update:apartadoActivo', 'select-credit', 'select-savings']);
@@ -19,6 +21,7 @@ const emit = defineEmits(['update:apartadoActivo', 'select-credit', 'select-savi
     <section class="mt-8" aria-label="Productos del asociado">
         <div class="flex flex-wrap gap-2 border-b border-katoki-green/20">
             <button
+                v-if="canViewCredits"
                 type="button"
                 class="rounded-t-xl px-5 py-3 text-sm font-semibold transition focus:outline-none focus:ring-4 focus:ring-katoki-lime/30"
                 :class="apartadoActivo === 'creditos' ? 'bg-katoki-blue text-white' : 'text-katoki-gray hover:bg-katoki-forest/5'"
@@ -27,6 +30,7 @@ const emit = defineEmits(['update:apartadoActivo', 'select-credit', 'select-savi
                 Créditos <span class="ml-1 text-xs opacity-75">{{ creditos.length }}</span>
             </button>
             <button
+                v-if="canViewSavings"
                 type="button"
                 class="rounded-t-xl px-5 py-3 text-sm font-semibold transition focus:outline-none focus:ring-4 focus:ring-katoki-lime/30"
                 :class="apartadoActivo === 'ahorros' ? 'bg-katoki-blue text-white' : 'text-katoki-gray hover:bg-katoki-forest/5'"
@@ -37,7 +41,12 @@ const emit = defineEmits(['update:apartadoActivo', 'select-credit', 'select-savi
         </div>
 
         <div class="rounded-b-3xl rounded-tr-3xl bg-white p-6 shadow-[0_20px_60px_-25px_rgba(7,29,73,0.2)] ring-1 ring-katoki-green/20 sm:p-8">
-            <template v-if="apartadoActivo === 'creditos'">
+            <div v-if="!canViewCredits && !canViewSavings" class="rounded-2xl border border-dashed border-katoki-green/40 bg-katoki-forest/5 px-6 py-10 text-center">
+                <p class="font-semibold text-katoki-blue">Sin módulos habilitados</p>
+                <p class="mt-1 text-sm text-katoki-gray">Tu usuario no tiene permisos para consultar créditos ni ahorros.</p>
+            </div>
+
+            <template v-else-if="apartadoActivo === 'creditos' && canViewCredits">
                 <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
                     <div>
                         <p class="text-sm font-semibold tracking-[0.16em] text-katoki-green">CRÉDITOS</p>
@@ -66,7 +75,7 @@ const emit = defineEmits(['update:apartadoActivo', 'select-credit', 'select-savi
                 <p v-if="errorCredito" class="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{{ errorCredito }}</p>
             </template>
 
-            <template v-else>
+            <template v-else-if="canViewSavings">
                 <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
                     <div>
                         <p class="text-sm font-semibold tracking-[0.16em] text-katoki-green">AHORROS</p>

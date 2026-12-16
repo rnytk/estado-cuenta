@@ -4,6 +4,7 @@ import { formatDate, formatMoney } from '../composables/useFormatters';
 
 defineProps({
     statement: { type: Object, required: true },
+    canDownload: { type: Boolean, default: true },
 });
 
 const emit = defineEmits(['download']);
@@ -18,7 +19,7 @@ const emit = defineEmits(['download']);
         section-title="Detalle de Pagos"
         :count-label="`${statement.resumen.cantidad_pagos} pagos registrados`"
         :issued-at="statement.fecha_emision"
-        :can-download="statement.pagos.length > 0"
+        :can-download="canDownload && statement.pagos.length > 0"
         @download="emit('download')"
     >
         <template #cards>

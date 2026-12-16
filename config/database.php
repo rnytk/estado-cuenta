@@ -101,17 +101,17 @@ return [
 
         'sqlsrv' => [
             'driver' => 'sqlsrv',
-            'url' => env('DB_URL'),
-            'host' => env('DB_HOST', 'localhost'),
-            'port' => env('DB_PORT', '1433'),
-            'database' => env('DB_DATABASE', 'laravel'),
-            'username' => env('DB_USERNAME', 'root'),
-            'password' => env('DB_PASSWORD', ''),
-            'charset' => env('DB_CHARSET', 'utf8'),
+            'url' => env('DB_SQLSRV_URL', env('DB_URL')),
+            'host' => env('DB_SQLSRV_HOST', env('DB_HOST', 'localhost')),
+            'port' => env('DB_SQLSRV_PORT', env('DB_PORT', '1433')),
+            'database' => env('DB_SQLSRV_DATABASE', env('DB_DATABASE', 'laravel')),
+            'username' => env('DB_SQLSRV_USERNAME', env('DB_USERNAME', 'root')),
+            'password' => env('DB_SQLSRV_PASSWORD', env('DB_PASSWORD', '')),
+            'charset' => env('DB_SQLSRV_CHARSET', env('DB_CHARSET', 'utf8')),
             'prefix' => '',
             'prefix_indexes' => true,
-            'encrypt' => env('DB_ENCRYPT', 'yes'),
-            'trust_server_certificate' => env('DB_TRUST_SERVER_CERTIFICATE', 'false'),
+            'encrypt' => env('DB_SQLSRV_ENCRYPT', env('DB_ENCRYPT', 'yes')),
+            'trust_server_certificate' => env('DB_SQLSRV_TRUST_SERVER_CERTIFICATE', env('DB_TRUST_SERVER_CERTIFICATE', 'false')),
         ],
 
         'oracle' => [
